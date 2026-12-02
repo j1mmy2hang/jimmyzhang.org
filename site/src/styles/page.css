@@ -249,6 +249,14 @@ main>article>.page-status {
   }
 }
 
+/* One-off: the square meme in the 2026-11 newsletter (image-Z1jI) matches
+   the portrait cap above. Applies to this image only. */
+@media (min-width: 450px) {
+  .prose img[src$="image-Z1jI.webp"] {
+    max-width: 40rem;
+  }
+}
+
 /* Images written with an Obsidian width hint (`![[img.png|123]]`) collapse to
    one uniform small size — the pixel value in the link is intentionally
    ignored. Left-aligned, and dynamic: a golden-ratio fraction of the prose
