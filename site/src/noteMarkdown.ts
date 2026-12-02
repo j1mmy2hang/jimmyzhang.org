@@ -1,6 +1,7 @@
 import { marked, stripObsidianDecorations, renderMath, renderCallouts } from './markdown';
 import { resolvedUrl, resolveKey } from './noteIndex';
 import type { NoteIndex } from './noteIndex';
+import { isNarrowImage } from './imageSize';
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) =>
@@ -26,21 +27,15 @@ function ytEmbed(id: string): string {
 }
 
 // Obsidian image wikilinks → images served from /asset/image/.
-// A numeric size hint — `![[photo.png|320]]` or `![[photo.png|320x200]]` —
-// marks the image `image-small`. CSS then imposes one uniform, flexible
-// small width; the exact pixels in the link are intentionally discarded.
-// The bare form and non-numeric pipes (e.g. captions) keep full width.
-function isWidthHint(size?: string): boolean {
-  return !!size && /^\d+(?:x\d+)?$/.test(size.trim());
-}
-
+// Whether an image is narrow or full is decided by the shared rule in
+// imageSize.ts (the email renderer uses the same one).
 function imageFromWikilink(filename: string, size?: string): string {
   const path = `/asset/image/${filename.trim()}`;
   // Always a markdown image so it tokenizes as an inline image (and gets the
-  // same paragraph wrapping as a plain image). A width hint sets the alt to
-  // the `image-small` sentinel; markdown.ts's image renderer turns that into
-  // the real class. Angle-bracket URL syntax handles filenames with spaces.
-  const alt = isWidthHint(size) ? 'image-small' : '';
+  // same paragraph wrapping as a plain image). A narrow image gets the
+  // `narrow` alt sentinel; markdown.ts's image renderer turns that into the
+  // real class. Angle-bracket URL syntax handles filenames with spaces.
+  const alt = isNarrowImage(filename, size) ? 'narrow' : '';
   return `![${alt}](<${path}>)`;
 }
 

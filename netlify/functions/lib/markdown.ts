@@ -5,6 +5,7 @@
  */
 
 import noteIndex from '../../../site/src/generated/note-index.json';
+import { isNarrowImage, NARROW_WIDTH } from '../../../site/src/imageSize';
 
 const SITE_URL = 'https://jimmyzhang.org';
 
@@ -81,12 +82,18 @@ export function markdownToHtml(md: string): string {
   html = renderCalloutsEmail(html);
 
   // Obsidian image wikilinks: ![[filename|optional-size]] → absolute <img>.
-  // Size hint is ignored; email width is capped by max-width.
+  // Narrow or full is the shared rule in site/src/imageSize.ts, the same one
+  // the website uses. Narrow images get the `narrow` class so the template's
+  // phone media query can widen them, like the website does.
   html = html.replace(
-    /!\[\[([^\]\n|]+)(?:\|[^\]\n]*)?\]\]/g,
-    (_m, filename: string) => {
+    /!\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]/g,
+    (_m, filename: string, hint?: string) => {
       const url = `${SITE_URL}/asset/image/${encodeURI(filename.trim())}`;
-      return `<img src="${url}" alt="" style="max-width:100%;height:auto;border-radius:6px;margin:16px 0;">`;
+      const base = 'height:auto;border-radius:6px;margin:16px 0;';
+      if (isNarrowImage(filename, hint)) {
+        return `<img class="narrow" src="${url}" alt="" style="display:block;width:${NARROW_WIDTH};max-width:100%;${base}">`;
+      }
+      return `<img src="${url}" alt="" style="max-width:100%;${base}">`;
     }
   );
 

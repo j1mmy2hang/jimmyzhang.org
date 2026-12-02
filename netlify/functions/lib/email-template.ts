@@ -4,6 +4,7 @@
  */
 
 import { markdownToHtml, parseFrontmatter } from './markdown';
+import { NARROW_BREAKPOINT_PX } from '../../../site/src/imageSize';
 
 interface EmailOptions {
   markdown: string;
@@ -33,6 +34,8 @@ export function buildEmailHtml(options: EmailOptions): { html: string; subject: 
   <style>
     :root { color-scheme: light only; }
     [data-ogsc] body, [data-ogsb] body { background-color: #FFFCF0 !important; color: #100F0F !important; }
+    /* Shared image-size rule (site/src/imageSize.ts): narrow images go full width on phones. */
+    @media (max-width: ${NARROW_BREAKPOINT_PX - 1}px) { img.narrow { width: 100% !important; } }
   </style>
 </head>
 <body style="margin:0;padding:0;background-color:#FFFCF0;color:#100F0F;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased;">

@@ -2,6 +2,7 @@
 import { readdir, readFile, writeFile, mkdir, unlink, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildImagePortraits } from './image-portraits.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(__dirname, '../../content/note');
@@ -350,8 +351,11 @@ async function main() {
   const block = [MARK_START, ...rules, MARK_END, ''].join('\n');
   await writeFile(REDIRECTS_FILE, block + stripped);
 
+  // Portrait list for the shared image-size rule (src/imageSize.ts).
+  const portraits = await buildImagePortraits(CONTENT_ROOT, join(__dirname, '../src/generated/image-portraits.json'));
+
   console.log(
-    `[note-index] atomic=${Object.keys(atomic).length} book=${Object.keys(book).length} clipping=${Object.keys(clipping).length}`
+    `[note-index] portraits=${portraits} atomic=${Object.keys(atomic).length} book=${Object.keys(book).length} clipping=${Object.keys(clipping).length}`
   );
 }
 

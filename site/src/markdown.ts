@@ -1,5 +1,6 @@
 import { marked, type Tokens } from 'marked';
 import katex from 'katex';
+import { NARROW_WIDTH } from './imageSize';
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -103,12 +104,13 @@ export function renderCallouts(md: string): string {
 // inline content still renders normally. <em> is left intact so *italic*
 // and _italic_ render as emphasis.
 //
-// The `image` override handles the Obsidian width-hint case: wikilinks with a
-// numeric size are emitted (in noteMarkdown.ts) as a markdown image whose alt
-// text is the sentinel `image-small`. Keeping it a *markdown* image — rather
-// than raw <img> HTML — means it tokenizes as an inline image just like a
-// plain image, so both get the same paragraph wrapping. Here we swap the
-// sentinel for the real class. Every other image falls through to marked's
+// The `image` override applies the shared image-size rule (imageSize.ts):
+// noteMarkdown.ts emits narrow images as markdown images whose alt text is the
+// sentinel `narrow`. Keeping it a *markdown* image — rather than raw <img>
+// HTML — means it tokenizes as an inline image just like a plain image, so
+// both get the same paragraph wrapping. Here we swap the sentinel for the
+// class and pass the width from imageSize.ts as a CSS variable, so the CSS
+// holds no number of its own. Every other image falls through to marked's
 // default renderer.
 marked.use({
   renderer: {
@@ -116,8 +118,8 @@ marked.use({
       return this.parser.parseInline(token.tokens ?? []);
     },
     image(token: Tokens.Image) {
-      if (token.text !== 'image-small') return false;
-      return `<img class="image-small" src="${encodeURI(token.href)}" alt="">`;
+      if (token.text !== 'narrow') return false;
+      return `<img class="narrow" style="--narrow-width:${NARROW_WIDTH}" src="${encodeURI(token.href)}" alt="">`;
     },
   },
 });
